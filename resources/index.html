@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://*.open-meteo.com">
+<title>MoonTrack</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="root">
+<header class="titlebar">
+  <button id="setBtn" class="gear" aria-label="Настройки" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+  </button>
+  <span class="tb-title">MoonTrack</span>
+</header>
+
+<div id="setPop" class="set-pop" role="dialog" aria-labelledby="setTitle" hidden>
+ <div id="setMain">
+  <div class="set-head"><span id="setTitle" data-t="settings">Настройки</span><button id="setClose" class="x" aria-label="Закрыть">×</button></div>
+  <div class="set-row"><span data-t="language">Язык</span>
+    <div class="seg-group" data-key="lang"><button data-v="ru">Русский</button><button data-v="en">English</button><button data-v="ja" lang="ja">日本語</button></div></div>
+  <div class="set-row"><span data-t="tempUnit">Температура</span>
+    <div class="seg-group" data-key="temp"><button data-v="c">°C</button><button data-v="f">°F</button></div></div>
+  <div class="set-row"><span data-t="timeFmt">Время</span>
+    <div class="seg-group" data-key="time"><button data-v="24">24 ч</button><button data-v="12">12 ч</button></div></div>
+  <div class="set-row"><span data-t="distUnit">Расстояние</span>
+    <div class="seg-group" data-key="dist"><button data-v="km" data-t="km">км</button><button data-v="mi" data-t="mi">миль</button></div></div>
+  <div class="about">
+    <div class="about-title"><span class="about-moon"></span>MoonTrack</div>
+    <dl>
+      <dt data-t="version">Версия</dt><dd id="abVersion" class="num">—</dd>
+      <dt data-t="built">Дата версии</dt><dd id="abDate" class="num">—</dd>
+      <dt data-t="author">Создатель</dt><dd id="abAuthor">—</dd>
+    </dl>
+    <button id="licBtn" class="lic-btn"><span data-t="licenses">Лицензии и источники</span><span aria-hidden="true">›</span></button>
+  </div>
+ </div>
+ <div id="setLic" hidden>
+  <div class="set-head"><button id="licBack" class="back"><span aria-hidden="true">‹</span> <span data-t="back">Назад</span></button><button id="licClose" class="x" aria-label="Закрыть">×</button></div>
+  <div class="lic-title" data-t="licenses">Лицензии и источники</div>
+  <p class="lic-note" data-t="licNote"></p>
+  <div id="licList" class="lic-list"></div>
+ </div>
+</div>
+
+<main class="app">
+  <section class="left">
+    <div class="loc-wrap">
+      <button id="locBtn" class="pill" aria-haspopup="listbox">
+        <span class="pill-label" data-t="place">место</span>
+        <span id="locName">Тбилиси, Грузия</span>
+      </button>
+      <div id="locPop" class="loc-pop" hidden>
+        <input id="locInput" type="text" autocomplete="off" spellcheck="false">
+        <ul id="locList" role="listbox"></ul>
+        <p id="locHint" class="hint"></p>
+      </div>
+    </div>
+
+    <div class="moon-row">
+      <div class="stage">
+        <canvas id="moon" width="440" height="440" aria-label="Луна"></canvas>
+        <div id="belowNote" class="below-note" data-t="below" hidden>под горизонтом</div>
+      </div>
+      <div class="readout">
+        <div class="phase-name" id="phaseName">—</div>
+        <div class="illum num" id="illum">—</div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+    </div>
+
+    <div class="weather">
+      <div class="w-title"><span data-t="weather">погода</span><span id="wSource" class="w-source">—</span></div>
+      <div class="w-big-row">
+        <div class="w-big">
+          <div class="w-k" data-t="chance">шанс увидеть</div>
+          <div class="w-v num" id="wVis">—</div>
+          <div class="bar"><i id="wVisBar"></i></div>
+        </div>
+        <div class="w-big">
+          <div class="w-k" data-t="colorConf">цвет и уверенность</div>
+          <div class="w-v"><span id="wSwatch" class="swatch"></span><span id="wColor">—</span><span id="wConf" class="num dim"></span></div>
+          <div class="bar"><i id="wConfBar"></i></div>
+        </div>
+      </div>
+      <div class="w-grid">
+        <div class="w-row"><span class="w-k" data-t="cloud">облачность</span><span class="num" id="wCc">—</span></div>
+        <div class="w-row"><span class="w-k" data-t="humidity">влажность</span><span class="num" id="wRh">—</span></div>
+        <div class="w-row"><span class="w-k" data-t="temp">температура</span><span class="num" id="wT">—</span></div>
+        <div class="w-row"><span class="w-k" data-t="pressure">давление</span><span class="num" id="wP">—</span></div>
+        <div class="w-row"><span class="w-k" data-t="haze">дымка</span><span class="num" id="wAod">—</span></div>
+        <div class="w-row"><span class="w-k" data-t="airmass">толща воздуха</span><span class="num" id="wX">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="cal">
+      <div class="cal-head">
+        <div class="cal-year num" id="calYear">2026</div>
+        <div class="cal-month">
+          <button id="prevM" class="arrow" aria-label="‹">‹</button>
+          <span id="calMonth">октябрь</span>
+          <button id="nextM" class="arrow" aria-label="›">›</button>
+        </div>
+      </div>
+      <div class="cal-wd" id="calWd"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend"><p data-t="legend1"></p><p data-t="legend2"></p></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="timeline">
+      <div class="tl-head">
+        <span id="dateLabel" class="tl-date">—</span>
+        <span id="timeLabel" class="tl-time num">—</span>
+        <button id="nowBtn" class="link" data-t="now">сейчас</button>
+        <button id="bestBtn" class="link" data-t="best">лучший момент</button>
+      </div>
+      <div class="tl-track">
+        <canvas id="graph" width="1200" height="120"></canvas>
+        <input id="slider" type="range" min="0" max="1439" step="5" value="1320" aria-label="Время суток">
+      </div>
+      <div class="tl-marks num" id="marks"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="js/time.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/licenses.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/color.js"></script>
+<script src="js/texture.js"></script>
+<script src="js/render.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

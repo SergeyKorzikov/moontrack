@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "app.moontrack",
+  "applicationName": "MoonTrack",
+  "author": "Natsuki Tsukiyomi",
+  "description": "Как будет выглядеть Луна в выбранном месте и времени",
+  "copyright": "© 2026 Natsuki Tsukiyomi",
+  "version": "0.4.0",
+  "defaultMode": "window",
+  "port": 47823,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": false,
+  "injectGlobals": false,
+  "tokenSecurity": "one-time",
+  "logging": { "enabled": false, "writeToLogFile": false },
+  "nativeAllowList": [],
+  "modes": {
+    "window": {
+      "title": "MoonTrack",
+      "width": 900,
+      "height": 650,
+      "minWidth": 860,
+      "minHeight": 620,
+      "center": true,
+      "resizable": true,
+      "icon": "/resources/icon.png",
+      "exitProcessOnClose": true,
+      "enableInspector": false
+    }
+  },
+  "cli": {
+    "binaryName": "MoonTrack",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "binaryVersion": "6.3.0",
+    "clientVersion": "6.3.0"
+  }
+}
